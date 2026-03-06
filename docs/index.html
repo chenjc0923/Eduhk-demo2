@@ -1,0 +1,676 @@
+<!DOCTYPE html><html lang="en"><head><meta name="x-poe-datastore-behavior" content="local_only"><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Liquid Glass Assessment</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+  body {
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    overflow-x:hidden;
+    background:#0a0a1a;
+    color:#fff;
+  }
+
+  /* Animated background */
+  .bg-canvas {
+    position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;overflow:hidden;
+  }
+  .blob {
+    position:absolute;border-radius:50%;filter:blur(80px);opacity:0.5;animation:floatBlob 12s ease-in-out infinite alternate;
+  }
+  .blob-1{width:500px;height:500px;background:radial-gradient(circle,#6366f1,#8b5cf6);top:-10%;left:-5%;animation-delay:0s;}
+  .blob-2{width:400px;height:400px;background:radial-gradient(circle,#06b6d4,#3b82f6);bottom:-10%;right:-5%;animation-delay:-3s;}
+  .blob-3{width:350px;height:350px;background:radial-gradient(circle,#ec4899,#a855f7);top:40%;left:50%;animation-delay:-6s;}
+  .blob-4{width:300px;height:300px;background:radial-gradient(circle,#14b8a6,#0ea5e9);top:10%;right:20%;animation-delay:-9s;}
+
+  @keyframes floatBlob {
+    0%{transform:translate(0,0) scale(1)}
+    33%{transform:translate(40px,-30px) scale(1.05)}
+    66%{transform:translate(-20px,40px) scale(0.95)}
+    100%{transform:translate(30px,20px) scale(1.02)}
+  }
+
+  /* Liquid Glass */
+  .glass {
+    background: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%);
+    backdrop-filter: blur(20px) saturate(1.5);
+    -webkit-backdrop-filter: blur(20px) saturate(1.5);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 24px;
+    box-shadow:
+      0 8px 32px rgba(0,0,0,0.3),
+      inset 0 1px 0 rgba(255,255,255,0.1),
+      inset 0 -1px 0 rgba(255,255,255,0.05);
+    transition: all 0.4s cubic-bezier(.4,0,.2,1);
+  }
+  .glass:hover {
+    border-color: rgba(255,255,255,0.2);
+    box-shadow:
+      0 12px 40px rgba(0,0,0,0.35),
+      inset 0 1px 0 rgba(255,255,255,0.15),
+      inset 0 -1px 0 rgba(255,255,255,0.05);
+  }
+  .glass-sm {
+    background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%);
+    backdrop-filter: blur(16px) saturate(1.3);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.06);
+  }
+
+  /* Main container */
+  .main-wrap {
+    position:relative;z-index:1;max-width:800px;margin:0 auto;padding:24px 16px 60px;
+  }
+
+  /* Header */
+  .header {
+    text-align:center;padding:40px 20px 30px;
+  }
+  .header h1 {
+    font-size:2.2rem;font-weight:700;
+    background:linear-gradient(135deg,#c7d2fe,#a5b4fc,#818cf8);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    letter-spacing:-0.5px;
+  }
+  .header p {
+    color:rgba(255,255,255,0.5);margin-top:8px;font-size:0.95rem;font-weight:300;
+  }
+
+  /* Setup Form */
+  .setup-card {
+    padding:32px;margin-bottom:24px;
+  }
+  .setup-card h2 {
+    font-size:1.15rem;font-weight:600;margin-bottom:20px;color:rgba(255,255,255,0.85);
+  }
+  .form-grid {
+    display:grid;grid-template-columns:1fr 1fr;gap:16px;
+  }
+  .form-group {
+    display:flex;flex-direction:column;gap:6px;
+  }
+  .form-group.full {grid-column:1/-1;}
+  .form-group label {
+    font-size:0.78rem;font-weight:500;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:1px;
+  }
+  .form-group input, .form-group select {
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.1);
+    border-radius:12px;padding:12px 16px;color:#fff;font-size:0.95rem;font-family:inherit;
+    outline:none;transition:all 0.3s;
+  }
+  .form-group input::placeholder{color:rgba(255,255,255,0.25)}
+  .form-group input:focus, .form-group select:focus {
+    border-color:rgba(129,140,248,0.5);
+    box-shadow:0 0 0 3px rgba(129,140,248,0.15);
+    background:rgba(255,255,255,0.08);
+  }
+  .form-group select option{background:#1e1e2e;color:#fff}
+
+  .btn-generate {
+    margin-top:24px;width:100%;padding:14px;
+    background:linear-gradient(135deg,#6366f1,#8b5cf6);
+    border:none;border-radius:14px;color:#fff;font-size:1rem;font-weight:600;font-family:inherit;
+    cursor:pointer;transition:all 0.3s;position:relative;overflow:hidden;
+  }
+  .btn-generate:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(99,102,241,0.4)}
+  .btn-generate:active{transform:translateY(0)}
+  .btn-generate .shine {
+    position:absolute;top:0;left:-100%;width:100%;height:100%;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,0.15),transparent);
+    transition:0.5s;
+  }
+  .btn-generate:hover .shine{left:100%}
+
+  /* Assessment Area */
+  .assessment-area {display:none;}
+  .assessment-area.active{display:block;animation:fadeUp 0.6s ease}
+
+  @keyframes fadeUp {
+    from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}
+  }
+
+  /* Meta bar */
+  .meta-bar {
+    display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px;
+  }
+  .meta-tag {
+    padding:6px 14px;border-radius:20px;font-size:0.75rem;font-weight:500;
+    background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);
+    color:rgba(255,255,255,0.65);
+  }
+  .meta-tag span{color:#a5b4fc;font-weight:600;}
+
+  /* Progress */
+  .progress-wrap {
+    padding:20px 28px;margin-bottom:20px;
+  }
+  .progress-header {
+    display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;
+  }
+  .progress-header span{font-size:0.85rem;color:rgba(255,255,255,0.6)}
+  .progress-header strong{color:#a5b4fc}
+  .progress-track {
+    width:100%;height:6px;border-radius:6px;background:rgba(255,255,255,0.08);overflow:hidden;
+  }
+  .progress-fill {
+    height:100%;border-radius:6px;
+    background:linear-gradient(90deg,#6366f1,#a855f7,#06b6d4);
+    transition:width 0.5s cubic-bezier(.4,0,.2,1);
+    box-shadow:0 0 12px rgba(99,102,241,0.5);
+  }
+
+  /* Question Card */
+  .question-card {
+    padding:32px;margin-bottom:20px;
+  }
+  .q-number {
+    font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;
+    color:#818cf8;margin-bottom:12px;
+  }
+  .q-text {
+    font-size:1.15rem;font-weight:500;line-height:1.6;color:rgba(255,255,255,0.9);margin-bottom:24px;
+  }
+
+  /* Options */
+  .options-list {display:flex;flex-direction:column;gap:12px;}
+  .option-btn {
+    display:flex;align-items:center;gap:14px;
+    padding:14px 18px;border-radius:14px;cursor:pointer;
+    background:rgba(255,255,255,0.03);
+    border:1px solid rgba(255,255,255,0.08);
+    transition:all 0.3s;
+  }
+  .option-btn:hover {
+    background:rgba(255,255,255,0.07);
+    border-color:rgba(255,255,255,0.15);
+    transform:translateX(4px);
+  }
+  .option-btn.selected {
+    background:rgba(99,102,241,0.12);
+    border-color:rgba(99,102,241,0.4);
+    box-shadow:0 0 20px rgba(99,102,241,0.1);
+  }
+  .option-btn.correct {
+    background:rgba(16,185,129,0.12);
+    border-color:rgba(16,185,129,0.5);
+    box-shadow:0 0 20px rgba(16,185,129,0.1);
+  }
+  .option-btn.wrong {
+    background:rgba(239,68,68,0.12);
+    border-color:rgba(239,68,68,0.4);
+  }
+  .option-letter {
+    width:36px;height:36px;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:600;font-size:0.9rem;
+    background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);
+    flex-shrink:0;transition:all 0.3s;
+  }
+  .option-btn.selected .option-letter{background:rgba(99,102,241,0.3);border-color:rgba(99,102,241,0.5);color:#c7d2fe}
+  .option-btn.correct .option-letter{background:rgba(16,185,129,0.3);border-color:rgba(16,185,129,0.5);color:#a7f3d0}
+  .option-btn.wrong .option-letter{background:rgba(239,68,68,0.3);border-color:rgba(239,68,68,0.5);color:#fca5a5}
+  .option-text{font-size:0.95rem;color:rgba(255,255,255,0.8);line-height:1.4}
+
+  /* Explanation */
+  .explanation {
+    margin-top:16px;padding:16px 20px;border-radius:14px;
+    background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.15);
+    display:none;animation:fadeUp 0.4s ease;
+  }
+  .explanation.show{display:block}
+  .explanation .exp-title{font-size:0.78rem;font-weight:600;color:#34d399;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+  .explanation p{font-size:0.9rem;color:rgba(255,255,255,0.65);line-height:1.5}
+
+  /* Nav buttons */
+  .nav-btns {
+    display:flex;gap:12px;margin-top:4px;
+  }
+  .btn-nav {
+    flex:1;padding:13px;border-radius:14px;font-size:0.9rem;font-weight:600;
+    cursor:pointer;transition:all 0.3s;font-family:inherit;border:none;
+  }
+  .btn-prev {
+    background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.7);
+  }
+  .btn-prev:hover{background:rgba(255,255,255,0.1)}
+  .btn-next {
+    background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;
+  }
+  .btn-next:hover{box-shadow:0 6px 24px rgba(99,102,241,0.35);transform:translateY(-1px)}
+  .btn-nav:disabled{opacity:0.3;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+
+  /* Results */
+  .results-card {
+    padding:40px 32px;text-align:center;display:none;
+  }
+  .results-card.active{display:block;animation:fadeUp 0.6s ease}
+  .score-ring-wrap{position:relative;width:160px;height:160px;margin:0 auto 24px}
+  .score-ring{width:160px;height:160px;transform:rotate(-90deg)}
+  .score-ring circle{fill:none;stroke-width:8;stroke-linecap:round}
+  .score-ring .track{stroke:rgba(255,255,255,0.06)}
+  .score-ring .fill-ring{stroke:url(#scoreGrad);transition:stroke-dashoffset 1.5s cubic-bezier(.4,0,.2,1)}
+  .score-label{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    text-align:center;
+  }
+  .score-label .pct{font-size:2.2rem;font-weight:700;background:linear-gradient(135deg,#a5b4fc,#818cf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .score-label .sub{font-size:0.75rem;color:rgba(255,255,255,0.4);margin-top:2px}
+  .results-card h2{font-size:1.4rem;font-weight:700;margin-bottom:8px;color:rgba(255,255,255,0.9)}
+  .results-card .summary{color:rgba(255,255,255,0.5);font-size:0.95rem;margin-bottom:28px}
+  .btn-retry {
+    padding:13px 40px;background:linear-gradient(135deg,#6366f1,#8b5cf6);
+    border:none;border-radius:14px;color:#fff;font-size:0.95rem;font-weight:600;
+    cursor:pointer;font-family:inherit;transition:all 0.3s;
+  }
+  .btn-retry:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(99,102,241,0.4)}
+
+  /* Timer */
+  .timer {
+    display:flex;align-items:center;gap:6px;
+    position:absolute;top:32px;right:32px;
+    font-size:0.85rem;color:rgba(255,255,255,0.5);
+    font-variant-numeric:tabular-nums;
+  }
+  .timer svg{opacity:0.5}
+
+  /* Responsive */
+  @media(max-width:600px){
+    .form-grid{grid-template-columns:1fr}
+    .header h1{font-size:1.6rem}
+    .question-card,.setup-card{padding:24px 20px}
+    .timer{top:24px;right:20px}
+  }
+
+  /* Difficulty badges */
+  .diff-easy{color:#34d399}
+  .diff-medium{color:#fbbf24}
+  .diff-hard{color:#f87171}
+
+  /* Loading */
+  .loading-dots{display:inline-flex;gap:4px;margin-left:8px}
+  .loading-dots span{width:6px;height:6px;background:#fff;border-radius:50%;animation:bounce 1.2s ease-in-out infinite}
+  .loading-dots span:nth-child(2){animation-delay:0.15s}
+  .loading-dots span:nth-child(3){animation-delay:0.3s}
+  @keyframes bounce{0%,80%,100%{transform:scale(0)}40%{transform:scale(1)}}
+</style>
+</head>
+<body>
+
+<div class="bg-canvas">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+  <div class="blob blob-4"></div>
+</div>
+
+<div class="main-wrap">
+  <div class="header">
+    <h1>✦ Liquid Glass Assessment</h1>
+    <p>Generate tailored assessment questions instantly</p>
+  </div>
+
+  <!-- SETUP -->
+  <div class="setup-card glass" id="setupCard">
+    <h2>⚙️ Configure Your Assessment</h2>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Domain</label>
+        <input type="text" id="domainInput" placeholder="e.g. Computer Science">
+      </div>
+      <div class="form-group">
+        <label>Subdomain</label>
+        <input type="text" id="subdomainInput" placeholder="e.g. Data Structures">
+      </div>
+      <div class="form-group full">
+        <label>Concept</label>
+        <input type="text" id="conceptInput" placeholder="e.g. Binary Search Trees">
+      </div>
+      <div class="form-group">
+        <label>Difficulty</label>
+        <select id="difficultyInput">
+          <option value="Easy">Easy</option>
+          <option value="Medium" selected="">Medium</option>
+          <option value="Hard">Hard</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Questions</label>
+        <select id="numQInput">
+          <option value="3">3 Questions</option>
+          <option value="5" selected="">5 Questions</option>
+          <option value="10">10 Questions</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn-generate" onclick="generateAssessment()">
+      <span class="shine"></span>
+      Generate Assessment
+    </button>
+  </div>
+
+  <!-- ASSESSMENT -->
+  <div class="assessment-area" id="assessmentArea">
+    <div class="meta-bar" id="metaBar"></div>
+    <div class="progress-wrap glass-sm" id="progressWrap">
+      <div class="progress-header">
+        <span>Question <strong id="curQ">1</strong> of <strong id="totalQ">5</strong></span>
+        <span id="timerDisplay" style="font-variant-numeric:tabular-nums">⏱ 00:00</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:20%"></div></div>
+    </div>
+    <div class="question-card glass" id="questionCard" style="position:relative">
+      <div class="q-number" id="qNumber">Question 1</div>
+      <div class="q-text" id="qText"></div>
+      <div class="options-list" id="optionsList"></div>
+      <div class="explanation" id="explanation">
+        <div class="exp-title">💡 Explanation</div>
+        <p id="expText"></p>
+      </div>
+    </div>
+    <div class="nav-btns">
+      <button class="btn-nav btn-prev" id="btnPrev" onclick="navigate(-1)" disabled="">← Previous</button>
+      <button class="btn-nav btn-next" id="btnNext" onclick="navigate(1)">Next →</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="results-card glass" id="resultsCard">
+    <div class="score-ring-wrap">
+      <svg class="score-ring" viewBox="0 0 160 160">
+        <defs>
+          <linearGradient id="scoreGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#6366f1"></stop>
+            <stop offset="50%" stop-color="#a855f7"></stop>
+            <stop offset="100%" stop-color="#06b6d4"></stop>
+          </linearGradient>
+        </defs>
+        <circle class="track" cx="80" cy="80" r="70"></circle>
+        <circle class="fill-ring" id="scoreFill" cx="80" cy="80" r="70" stroke-dasharray="440" stroke-dashoffset="440"></circle>
+      </svg>
+      <div class="score-label">
+        <div class="pct" id="scorePct">0%</div>
+        <div class="sub">Score</div>
+      </div>
+    </div>
+    <h2 id="resultsTitle">Assessment Complete!</h2>
+    <p class="summary" id="resultsSummary"></p>
+    <button class="btn-retry" onclick="resetAll()">Try Another Assessment</button>
+  </div>
+</div>
+
+<script>
+// ─── Mock question bank generator ───
+function createQuestions(domain, subdomain, concept, difficulty, count) {
+  const qBank = {
+    "Computer Science": {
+      "Data Structures": {
+        "Binary Search Trees": [
+          {q:"What is the average time complexity of searching for an element in a balanced Binary Search Tree?", options:["O(n)","O(log n)","O(n log n)","O(1)"], correct:1, explanation:"In a balanced BST, the height is log(n), so the search follows a path from root to leaf, giving O(log n) average time complexity."},
+          {q:"Which traversal of a Binary Search Tree produces elements in sorted (ascending) order?", options:["Pre-order","Post-order","In-order","Level-order"], correct:2, explanation:"In-order traversal (Left → Root → Right) of a BST always produces elements in ascending sorted order."},
+          {q:"What is the worst-case time complexity for insertion in an unbalanced BST?", options:["O(log n)","O(n)","O(n²)","O(1)"], correct:1, explanation:"In the worst case, an unbalanced BST degenerates into a linked list, making insertion O(n) as you traverse all nodes."},
+          {q:"Which of the following is NOT a property of a Binary Search Tree?", options:["Left subtree contains nodes less than root","Right subtree contains nodes greater than root","Both subtrees are also BSTs","All leaf nodes must be at the same level"], correct:3, explanation:"BSTs do not require all leaves to be at the same level — that's a property of a complete or perfect binary tree, not a BST."},
+          {q:"When deleting a node with two children in a BST, which node typically replaces it?", options:["The parent node","The leftmost child","In-order successor or predecessor","A random leaf node"], correct:2, explanation:"The in-order successor (smallest in right subtree) or in-order predecessor (largest in left subtree) replaces the deleted node to maintain BST properties."},
+          {q:"What is the minimum number of nodes in a BST of height h?", options:["2^h","h + 1","2^(h+1) - 1","h"], correct:1, explanation:"The minimum nodes in a BST of height h is h+1, forming a skewed tree (essentially a linked list)."},
+          {q:"Which self-balancing BST guarantees O(log n) operations?", options:["Singly Linked List","AVL Tree","Simple Binary Tree","Stack"], correct:1, explanation:"AVL trees maintain a balance factor of at most 1 between subtrees, guaranteeing O(log n) search, insert, and delete."},
+          {q:"What does the balance factor of a node in an AVL tree represent?", options:["Number of children","Height difference between left and right subtrees","Depth of the node","Number of leaf descendants"], correct:1, explanation:"The balance factor is the height of the left subtree minus the height of the right subtree. AVL trees keep this between -1 and 1."},
+          {q:"Which operation is used to fix an AVL tree after an insertion causes imbalance?", options:["Rehashing","Rotation","Swapping","Merging"], correct:1, explanation:"AVL trees use rotations (single or double) to restore balance after an insertion or deletion causes a balance factor violation."},
+          {q:"In a BST with n nodes, what is the maximum possible height?", options:["log₂(n)","n - 1","n / 2","√n"], correct:1, explanation:"The maximum height occurs in a degenerate (skewed) tree where each node has only one child, resulting in height n-1."},
+        ],
+        "default": [
+          {q:"Which data structure uses FIFO (First In, First Out) ordering?", options:["Stack","Queue","Binary Tree","Hash Map"], correct:1, explanation:"A Queue follows FIFO: the first element added is the first removed, like a line at a store."},
+          {q:"What is the time complexity of accessing an element by index in an array?", options:["O(n)","O(log n)","O(1)","O(n²)"], correct:2, explanation:"Arrays provide direct access to elements via index through pointer arithmetic, giving constant O(1) time."},
+          {q:"Which data structure is best suited for implementing undo functionality?", options:["Queue","Stack","Linked List","Graph"], correct:1, explanation:"A Stack (LIFO) naturally supports undo — the last action performed is the first to be undone."},
+          {q:"What is the space complexity of a singly linked list with n elements?", options:["O(1)","O(log n)","O(n)","O(n²)"], correct:2, explanation:"A singly linked list requires O(n) space as each of the n nodes stores data and a pointer to the next node."},
+          {q:"Which data structure uses key-value pairs for O(1) average lookup?", options:["Array","Binary Tree","Hash Table","Stack"], correct:2, explanation:"Hash tables use a hash function to map keys to indices, providing O(1) average-case lookup, insertion, and deletion."},
+          {q:"What is a complete binary tree?", options:["All leaves at same level","Every node has 2 children","All levels full except possibly last, filled left to right","A tree with no children"], correct:2, explanation:"A complete binary tree has all levels fully filled except possibly the last, which is filled from left to right."},
+          {q:"Which traversal uses a queue as its auxiliary data structure?", options:["In-order","Pre-order","Post-order","Level-order (BFS)"], correct:3, explanation:"Level-order traversal (BFS) processes nodes level by level using a queue to track the next nodes to visit."},
+          {q:"What is the main advantage of a doubly linked list over a singly linked list?", options:["Uses less memory","Allows traversal in both directions","Faster sorting","Simpler implementation"], correct:1, explanation:"Doubly linked lists have pointers to both next and previous nodes, enabling efficient bidirectional traversal."},
+          {q:"Which data structure would you use to check for balanced parentheses?", options:["Queue","Heap","Stack","Graph"], correct:2, explanation:"A Stack is ideal — push open brackets and pop when matching close brackets appear. If the stack is empty at the end, the expression is balanced."},
+          {q:"What is the worst-case time complexity for searching in an unsorted linked list?", options:["O(1)","O(log n)","O(n)","O(n log n)"], correct:2, explanation:"An unsorted linked list requires linear search — in the worst case, you traverse all n nodes, giving O(n) time."},
+        ]
+      },
+      "Algorithms": {
+        "default": [
+          {q:"What is the time complexity of Merge Sort?", options:["O(n)","O(n log n)","O(n²)","O(log n)"], correct:1, explanation:"Merge Sort divides the array in half each time (log n levels) and merges all elements at each level (n work), giving O(n log n)."},
+          {q:"Which algorithm design paradigm does Quick Sort use?", options:["Dynamic Programming","Greedy","Divide and Conquer","Backtracking"], correct:2, explanation:"Quick Sort uses Divide and Conquer: it picks a pivot, partitions the array, and recursively sorts the subarrays."},
+          {q:"What is the best-case time complexity of Bubble Sort?", options:["O(n²)","O(n log n)","O(n)","O(1)"], correct:2, explanation:"With an optimized implementation that stops when no swaps occur, Bubble Sort can detect a sorted array in one pass — O(n)."},
+          {q:"Which searching algorithm requires a sorted array?", options:["Linear Search","Binary Search","Hashing","Depth-First Search"], correct:1, explanation:"Binary Search repeatedly divides the search interval in half, which only works correctly on sorted data."},
+          {q:"What is the space complexity of an iterative Binary Search?", options:["O(n)","O(log n)","O(1)","O(n²)"], correct:2, explanation:"Iterative Binary Search uses a constant amount of extra space (just pointers/indices), giving O(1) space complexity."},
+          {q:"Dijkstra's algorithm is used for finding:", options:["Minimum spanning tree","Shortest path from source","Maximum flow","Topological ordering"], correct:1, explanation:"Dijkstra's algorithm finds the shortest path from a single source to all other vertices in a weighted graph with non-negative edges."},
+          {q:"Which of the following is NOT a stable sorting algorithm?", options:["Merge Sort","Insertion Sort","Quick Sort","Bubble Sort"], correct:2, explanation:"Quick Sort is not stable by default — equal elements may change relative order during partitioning."},
+          {q:"What technique does dynamic programming use to avoid redundant computation?", options:["Recursion only","Memoization/Tabulation","Randomization","Brute force"], correct:1, explanation:"Dynamic programming stores solutions to subproblems (memoization or tabulation) to avoid recomputing them."},
+          {q:"The time complexity of BFS on a graph with V vertices and E edges is:", options:["O(V)","O(E)","O(V + E)","O(V × E)"], correct:2, explanation:"BFS visits each vertex once (V) and explores each edge once (E), giving a total time complexity of O(V + E)."},
+          {q:"Which algorithm finds the minimum spanning tree of a graph?", options:["Dijkstra's","Bellman-Ford","Kruskal's","Floyd-Warshall"], correct:2, explanation:"Kruskal's algorithm finds the minimum spanning tree by greedily adding the smallest edge that doesn't form a cycle."},
+        ]
+      },
+      "default": {
+        "default": [
+          {q:"What does CPU stand for?", options:["Central Processing Unit","Computer Personal Unit","Central Program Utility","Core Processing Unit"], correct:0, explanation:"CPU stands for Central Processing Unit — the primary component that executes instructions in a computer."},
+          {q:"Which of the following is NOT a programming paradigm?", options:["Object-Oriented","Functional","Relational","Procedural"], correct:2, explanation:"Relational is a database model, not a programming paradigm. The main paradigms are OOP, Functional, and Procedural."},
+          {q:"What is the binary representation of the decimal number 10?", options:["1010","1100","1001","1110"], correct:0, explanation:"10 in decimal = 8+2 = 1010 in binary (1×2³ + 0×2² + 1×2¹ + 0×2⁰)."},
+          {q:"Which layer of the OSI model handles routing?", options:["Data Link","Network","Transport","Session"], correct:1, explanation:"The Network layer (Layer 3) handles routing and forwarding of data packets between different networks."},
+          {q:"What is an API?", options:["Advanced Programming Interface","Application Programming Interface","Automated Protocol Integration","Application Process Integration"], correct:1, explanation:"API stands for Application Programming Interface — a set of protocols and tools for building and integrating software applications."},
+          {q:"RAM is an example of:", options:["Non-volatile storage","Volatile memory","Optical storage","Sequential access memory"], correct:1, explanation:"RAM (Random Access Memory) is volatile — it loses all data when power is turned off, unlike hard drives or SSDs."},
+          {q:"Which of these is a version control system?", options:["Docker","Git","npm","Webpack"], correct:1, explanation:"Git is a distributed version control system used for tracking changes in source code during software development."},
+          {q:"What does SQL stand for?", options:["Structured Query Language","Simple Query Logic","Sequential Query Language","Standard Query Library"], correct:0, explanation:"SQL stands for Structured Query Language, used for managing and querying relational databases."},
+          {q:"What is the purpose of an operating system?", options:["Run only web browsers","Manage hardware and software resources","Only store files","Connect to the internet"], correct:1, explanation:"An OS manages hardware resources, provides services for applications, and acts as an intermediary between users and hardware."},
+          {q:"Which data format is commonly used for web APIs?", options:["XML only","CSV","JSON","PDF"], correct:2, explanation:"JSON (JavaScript Object Notation) is the most commonly used data format for web APIs due to its lightweight, readable structure."},
+        ]
+      }
+    },
+    "Mathematics": {
+      "Calculus": {
+        "default": [
+          {q:"What is the derivative of x²?", options:["x","2x","2x²","x/2"], correct:1, explanation:"Using the power rule d/dx(xⁿ) = nxⁿ⁻¹, the derivative of x² is 2x¹ = 2x."},
+          {q:"What is the integral of 2x dx?", options:["x²","x² + C","2x² + C","x + C"], correct:1, explanation:"∫2x dx = 2·(x²/2) + C = x² + C. The constant C is always added for indefinite integrals."},
+          {q:"What is lim(x→0) sin(x)/x?", options:["0","1","∞","undefined"], correct:1, explanation:"This is a fundamental limit in calculus. Using L'Hôpital's rule or the squeeze theorem, lim(x→0) sin(x)/x = 1."},
+          {q:"The derivative of eˣ is:", options:["xeˣ⁻¹","eˣ","eˣ⁺¹","ln(x)"], correct:1, explanation:"eˣ is its own derivative — d/dx(eˣ) = eˣ. This is a unique property of the exponential function with base e."},
+          {q:"What is the chain rule used for?", options:["Adding functions","Differentiating composite functions","Integrating products","Finding limits"], correct:1, explanation:"The chain rule states that d/dx[f(g(x))] = f'(g(x))·g'(x), used for differentiating compositions of functions."},
+        ]
+      },
+      "default":{"default":[
+          {q:"What is the value of π (pi) rounded to two decimal places?",options:["3.12","3.14","3.16","3.18"],correct:1,explanation:"Pi (π) ≈ 3.14159..., which rounds to 3.14. It represents the ratio of a circle's circumference to its diameter."},
+          {q:"What is the square root of 144?",options:["10","11","12","14"],correct:2,explanation:"12 × 12 = 144, so √144 = 12."},
+          {q:"What is 7! (7 factorial)?",options:["720","5040","40320","362880"],correct:1,explanation:"7! = 7×6×5×4×3×2×1 = 5040."},
+          {q:"In a right triangle, what does the Pythagorean theorem state?",options:["a+b=c","a²+b²=c²","a×b=c","a²-b²=c²"],correct:1,explanation:"The Pythagorean theorem: a² + b² = c², where c is the hypotenuse and a, b are the other two sides."},
+          {q:"What is log₂(8)?",options:["2","3","4","8"],correct:1,explanation:"log₂(8) = 3 because 2³ = 8."},
+      ]}
+    },
+    "default": {
+      "default": {
+        "default": [
+          {q:"Which planet is known as the Red Planet?",options:["Venus","Mars","Jupiter","Saturn"],correct:1,explanation:"Mars appears red due to iron oxide (rust) on its surface, earning it the nickname 'The Red Planet.'"},
+          {q:"What is the speed of light approximately?",options:["300,000 km/s","150,000 km/s","600,000 km/s","1,000,000 km/s"],correct:0,explanation:"Light travels at approximately 299,792 km/s (≈300,000 km/s) in a vacuum."},
+          {q:"Which element has the chemical symbol 'O'?",options:["Gold","Osmium","Oxygen","Oganesson"],correct:2,explanation:"'O' is the chemical symbol for Oxygen, the 8th element on the periodic table and essential for respiration."},
+          {q:"What is Newton's second law of motion?",options:["F = ma","E = mc²","F = kx","PV = nRT"],correct:0,explanation:"Newton's second law states F = ma: Force equals mass times acceleration."},
+          {q:"What is the largest organ in the human body?",options:["Liver","Heart","Skin","Lungs"],correct:2,explanation:"The skin is the largest organ, covering approximately 1.5-2 square meters in adults."},
+          {q:"Which gas makes up most of Earth's atmosphere?",options:["Oxygen","Carbon Dioxide","Nitrogen","Hydrogen"],correct:2,explanation:"Nitrogen makes up about 78% of Earth's atmosphere, followed by Oxygen at about 21%."},
+          {q:"What is the powerhouse of the cell?",options:["Nucleus","Ribosome","Mitochondria","Golgi apparatus"],correct:2,explanation:"Mitochondria are called the 'powerhouse of the cell' because they generate most of the cell's supply of ATP (energy)."},
+          {q:"What year did World War II end?",options:["1943","1944","1945","1946"],correct:2,explanation:"World War II ended in 1945 with the surrender of Germany in May and Japan in September."},
+          {q:"Which programming language was created first?",options:["Python","C","Java","Fortran"],correct:3,explanation:"Fortran (1957) was the first widely-used high-level programming language, developed by IBM."},
+          {q:"What does DNA stand for?",options:["Deoxyribonucleic Acid","Dinitrogen Acid","Dynamic Nucleic Array","Deoxyribose Nucleic Acid"],correct:0,explanation:"DNA stands for Deoxyribonucleic Acid — the molecule that carries genetic instructions for life."},
+        ]
+      }
+    }
+  };
+
+  // Find best matching questions
+  let questions;
+  const domainBank = qBank[domain] || qBank["default"];
+  const subdomainBank = domainBank[subdomain] || domainBank["default"];
+  const conceptBank = subdomainBank[concept] || subdomainBank["default"];
+  questions = [...conceptBank];
+
+  // Shuffle & limit
+  questions.sort(() => Math.random() - 0.5);
+  questions = questions.slice(0, count);
+
+  // Adjust difficulty label
+  questions.forEach((q, i) => { q.difficulty = difficulty; q.index = i; });
+  return questions;
+}
+
+// ─── App State ───
+let questions = [];
+let currentIndex = 0;
+let answers = [];
+let timerInterval;
+let seconds = 0;
+
+// ─── Generate ───
+function generateAssessment() {
+  const domain = document.getElementById('domainInput').value.trim() || "General Knowledge";
+  const subdomain = document.getElementById('subdomainInput').value.trim() || "General";
+  const concept = document.getElementById('conceptInput').value.trim() || "General";
+  const difficulty = document.getElementById('difficultyInput').value;
+  const numQ = parseInt(document.getElementById('numQInput').value);
+
+  questions = createQuestions(domain, subdomain, concept, difficulty, numQ);
+  answers = new Array(questions.length).fill(null);
+  currentIndex = 0;
+  seconds = 0;
+
+  // Meta
+  const diffClass = difficulty === "Easy" ? "diff-easy" : difficulty === "Medium" ? "diff-medium" : "diff-hard";
+  document.getElementById('metaBar').innerHTML =
+    `<div class="meta-tag"><span>${domain}</span></div>
+     <div class="meta-tag"><span>${subdomain}</span></div>
+     <div class="meta-tag"><span>${concept}</span></div>
+     <div class="meta-tag"><span class="${diffClass}">${difficulty}</span></div>`;
+
+  document.getElementById('totalQ').textContent = questions.length;
+  document.getElementById('setupCard').style.display = 'none';
+  document.getElementById('assessmentArea').classList.add('active');
+  document.getElementById('resultsCard').classList.remove('active');
+  document.getElementById('resultsCard').style.display = 'none';
+
+  startTimer();
+  renderQuestion();
+}
+
+// ─── Timer ───
+function startTimer() {
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    seconds++;
+    const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+    const s = String(seconds % 60).padStart(2, '0');
+    document.getElementById('timerDisplay').textContent = `⏱ ${m}:${s}`;
+  }, 1000);
+}
+
+// ─── Render ───
+function renderQuestion() {
+  const q = questions[currentIndex];
+  document.getElementById('curQ').textContent = currentIndex + 1;
+  document.getElementById('progressFill').style.width = ((currentIndex + 1) / questions.length * 100) + '%';
+  document.getElementById('qNumber').textContent = `Question ${currentIndex + 1}`;
+  document.getElementById('qText').textContent = q.q;
+
+  const letters = ['A','B','C','D'];
+  const list = document.getElementById('optionsList');
+  list.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option-btn';
+    if(answers[currentIndex] !== null) {
+      if(i === q.correct) div.classList.add('correct');
+      else if(i === answers[currentIndex] && i !== q.correct) div.classList.add('wrong');
+    }
+    div.innerHTML = `<div class="option-letter">${letters[i]}</div><div class="option-text">${opt}</div>`;
+    div.onclick = () => selectOption(i);
+    list.appendChild(div);
+  });
+
+  // Explanation
+  const expEl = document.getElementById('explanation');
+  const expText = document.getElementById('expText');
+  if(answers[currentIndex] !== null) {
+    expText.textContent = q.explanation;
+    expEl.classList.add('show');
+  } else {
+    expEl.classList.remove('show');
+  }
+
+  // Buttons
+  document.getElementById('btnPrev').disabled = currentIndex === 0;
+  const btnNext = document.getElementById('btnNext');
+  if(currentIndex === questions.length - 1) {
+    btnNext.textContent = 'Finish ✓';
+    btnNext.onclick = showResults;
+  } else {
+    btnNext.textContent = 'Next →';
+    btnNext.onclick = () => navigate(1);
+  }
+}
+
+// ─── Select ───
+function selectOption(idx) {
+  if(answers[currentIndex] !== null) return;
+  answers[currentIndex] = idx;
+  renderQuestion();
+}
+
+// ─── Navigate ───
+function navigate(dir) {
+  currentIndex += dir;
+  if(currentIndex < 0) currentIndex = 0;
+  if(currentIndex >= questions.length) currentIndex = questions.length - 1;
+  renderQuestion();
+}
+
+// ─── Results ───
+function showResults() {
+  clearInterval(timerInterval);
+  document.getElementById('assessmentArea').classList.remove('active');
+  document.getElementById('assessmentArea').style.display = 'none';
+
+  const correct = answers.filter((a, i) => a === questions[i].correct).length;
+  const pct = Math.round((correct / questions.length) * 100);
+
+  document.getElementById('resultsCard').style.display = 'block';
+  document.getElementById('resultsCard').classList.add('active');
+
+  // Animate ring
+  const circumference = 2 * Math.PI * 70;
+  const offset = circumference - (pct / 100) * circumference;
+  const fill = document.getElementById('scoreFill');
+  fill.style.strokeDasharray = circumference;
+  fill.style.strokeDashoffset = circumference;
+  setTimeout(() => {
+    fill.style.strokeDashoffset = offset;
+  }, 100);
+
+  document.getElementById('scorePct').textContent = pct + '%';
+  const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+  const s = String(seconds % 60).padStart(2, '0');
+  document.getElementById('resultsSummary').textContent =
+    `You answered ${correct} out of ${questions.length} questions correctly in ${m}:${s}.`;
+
+  if(pct >= 80) document.getElementById('resultsTitle').textContent = '🎉 Excellent Work!';
+  else if(pct >= 60) document.getElementById('resultsTitle').textContent = '👍 Good Job!';
+  else if(pct >= 40) document.getElementById('resultsTitle').textContent = '📖 Keep Studying!';
+  else document.getElementById('resultsTitle').textContent = '💪 Don\'t Give Up!';
+}
+
+// ─── Reset ───
+function resetAll() {
+  document.getElementById('setupCard').style.display = 'block';
+  document.getElementById('assessmentArea').style.display = '';
+  document.getElementById('assessmentArea').classList.remove('active');
+  document.getElementById('resultsCard').style.display = 'none';
+  document.getElementById('resultsCard').classList.remove('active');
+  clearInterval(timerInterval);
+  seconds = 0;
+  document.getElementById('timerDisplay').textContent = '⏱ 00:00';
+}
+</script>
+
+
+</body></html>
